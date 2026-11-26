@@ -67,6 +67,9 @@ export const USAGE_LABELS: Record<UsageEventType, string> = {
   password_set: "Password set",
   profile_updated: "Profile updated",
   password_changed: "Password changed",
+  item_created: "Facility added",
+  item_updated: "Facility updated",
+  item_deleted: "Facility removed",
 };
 
 export const MESSAGE_RETENTION_DAYS = 30;

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookingForm } from "@/components/booking-form";
-import { allItems, getItemById } from "@/lib/lab-data";
+import { allItems } from "@/lib/lab-data";
+import { findItem } from "@/lib/server/catalog";
 
 // The form only makes sense for the resolved item, so allow the route to block
 // rather than prefetching an empty shell for every item link.
@@ -15,7 +16,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/book/[id]/book">): Promise<Metadata> {
   const { id } = await params;
-  const item = getItemById(id);
+  const item = await findItem(id);
 
   if (!item) {
     return { title: "Not found" };
@@ -30,7 +31,7 @@ export default async function BookingPage({
   params,
 }: PageProps<"/book/[id]/book">) {
   const { id } = await params;
-  const item = getItemById(id);
+  const item = await findItem(id);
 
   if (!item) {
     notFound();

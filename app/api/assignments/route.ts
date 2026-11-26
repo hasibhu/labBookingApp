@@ -1,5 +1,5 @@
 import { ObjectId, type Filter } from "mongodb";
-import { getItemById } from "@/lib/lab-data";
+import { findItem } from "@/lib/server/catalog";
 import {
   RESPONSIBILITY_TYPES,
 } from "@/lib/request-types";
@@ -22,7 +22,7 @@ export async function GET(request: Request) {
     const filter: Filter<AssignmentDocument> = {};
 
     if (itemId) {
-      if (!getItemById(itemId)) {
+      if (!(await findItem(itemId))) {
         throw new ApiError(404, "item_not_found", "That item does not exist.");
       }
       filter.itemId = itemId;
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
     const actor = await requireSuperadmin();
     const body = await readJson(request);
     const itemId = readString(body.itemId, "Item", { max: 120 });
-    const item = getItemById(itemId);
+    const item = await findItem(itemId);
     if (!item) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");
     }

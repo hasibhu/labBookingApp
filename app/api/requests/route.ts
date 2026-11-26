@@ -1,5 +1,5 @@
 import { ObjectId, type Filter } from "mongodb";
-import { getItemById } from "@/lib/lab-data";
+import { findItem } from "@/lib/server/catalog";
 import { RESPONSIBILITY_LABELS, RESPONSIBILITY_TYPES } from "@/lib/request-types";
 import type { RequestStatus, ResponsibilityType } from "@/lib/types";
 import { requireUser } from "@/lib/server/auth";
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       "request type",
     );
     const itemId = readString(body.itemId, "Item", { max: 120 });
-    const item = getItemById(itemId);
+    const item = await findItem(itemId);
 
     if (!item) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");

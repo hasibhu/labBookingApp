@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import type { BookingDocument } from "@/lib/server/db-types";
 import { requireUser } from "@/lib/server/auth";
+import { findItem } from "@/lib/server/catalog";
 import {
   bookerProfile,
   conflictMessage,
@@ -34,7 +35,7 @@ export async function POST(request: Request) {
   try {
     const user = await requireUser();
     const body = await readJson(request);
-    const input = validateBookingBody(body);
+    const input = await validateBookingBody(body, findItem);
     const profile = bookerProfile(user);
     const db = await getDb();
 

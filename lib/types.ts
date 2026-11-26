@@ -154,7 +154,10 @@ export type UsageEventType =
   | "password_reset"
   | "password_set"
   | "profile_updated"
-  | "password_changed";
+  | "password_changed"
+  | "item_created"
+  | "item_updated"
+  | "item_deleted";
 
 export type UsageEvent = {
   id: string;

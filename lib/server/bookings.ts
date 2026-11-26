@@ -6,7 +6,7 @@ import {
   timeToMinutes,
   toISODate,
 } from "@/lib/booking-utils";
-import { allItems, getItemById } from "@/lib/lab-data";
+import type { LabItem } from "@/lib/types";
 import type { BookingDocument } from "./db-types";
 import { ApiError } from "./errors";
 import type { UserDocument } from "./db-types";
@@ -16,7 +16,8 @@ import { bookingExpiry } from "./time";
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TIME_PATTERN = /^\d{2}:\d{2}$/;
 
-type CatalogItem = NonNullable<ReturnType<typeof getItemById>>;
+type CatalogItem = LabItem;
+export type ItemLookup = (id: string) => Promise<LabItem | undefined>;
 
 export type ValidatedBooking = {
   /** Optional companion items; a booking may reserve only a room or only equipment. */
@@ -74,16 +75,17 @@ export function validateTime(value: unknown, label: string): string {
   return time;
 }
 
-function readOptionalItem(
+async function readOptionalItem(
   value: unknown,
   label: string,
   expectedKind: "room" | "equipment",
-): CatalogItem | undefined {
+  lookup: ItemLookup,
+): Promise<CatalogItem | undefined> {
   if (value === undefined || value === null || value === "") {
     return undefined;
   }
   const itemId = readString(value, label, { max: 120 });
-  const item = getItemById(itemId);
+  const item = await lookup(itemId);
   if (!item) {
     throw new ApiError(404, "item_not_found", `${label} does not exist.`);
   }
@@ -97,12 +99,20 @@ function readOptionalItem(
   return item;
 }
 
-export function validateBookingBody(body: JsonRecord): ValidatedBooking {
-  const room = readOptionalItem(body.roomId, "Room", "room");
-  const equipment = readOptionalItem(body.equipmentId, "Equipment", "equipment");
+export async function validateBookingBody(
+  body: JsonRecord,
+  lookup: ItemLookup,
+): Promise<ValidatedBooking> {
+  const room = await readOptionalItem(body.roomId, "Room", "room", lookup);
+  const equipment = await readOptionalItem(
+    body.equipmentId,
+    "Equipment",
+    "equipment",
+    lookup,
+  );
 
   const primaryItemId = readString(body.itemId, "Item", { max: 120 });
-  const primaryItem = getItemById(primaryItemId);
+  const primaryItem = await lookup(primaryItemId);
   if (!primaryItem) {
     throw new ApiError(404, "item_not_found", "That item does not exist.");
   }
@@ -242,10 +252,6 @@ export async function findConflict(
       { itemId: { $in: itemIds } },
     ],
   });
-}
-
-export function isKnownItem(itemId: string): boolean {
-  return allItems.some((item) => item.id === itemId);
 }
 
 export function asObjectId(value: string): ObjectId | null {

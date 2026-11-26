@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
+import { seedCatalog } from "./catalog-seed";
 
 const DEFAULT_DB = "labapp";
 
@@ -120,7 +121,11 @@ async function ensureIndexes(db: Db): Promise<void> {
         db.collection("equipmentLocations").createIndexes([
           { key: { updatedAt: -1 }, name: "locations_updated" },
         ]),
+        db.collection("items").createIndexes([
+          { key: { kind: -1, order: 1 }, name: "items_kind_order" },
+        ]),
       ]);
+      await seedCatalog(db);
     })().catch((error) => {
       globalForMongo.__labappMongoIndexes = undefined;
       throw error;

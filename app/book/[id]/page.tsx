@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ItemDetail } from "@/components/item-detail";
-import { allItems, getItemById } from "@/lib/lab-data";
+import { allItems } from "@/lib/lab-data";
+import { findItem } from "@/lib/server/catalog";
 
 // The page is entirely item-specific, so there is no useful URL-independent
 // shell to prefetch. Opt out of instant navigation validation instead of
@@ -16,7 +17,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/book/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const item = getItemById(id);
+  const item = await findItem(id);
 
   if (!item) {
     return { title: "Not found" };
@@ -30,7 +31,7 @@ export async function generateMetadata({
 
 export default async function ItemPage({ params }: PageProps<"/book/[id]">) {
   const { id } = await params;
-  const item = getItemById(id);
+  const item = await findItem(id);
 
   if (!item) {
     notFound();

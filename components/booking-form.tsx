@@ -26,7 +26,7 @@ import {
 } from "@/lib/booking-utils";
 import { cn } from "@/lib/cn";
 import { ApiClientError, errorMessage } from "@/lib/client-api";
-import { equipment, rooms } from "@/lib/lab-data";
+import { useCatalog } from "@/lib/use-catalog";
 import type { Equipment, LabItem, Room } from "@/lib/types";
 import {
   type BusySlot,
@@ -65,8 +65,10 @@ export function BookingForm({ item }: { item: LabItem }) {
   const { user, loading: authLoading, backendAvailable, setupIssue } = useAuth();
   const { getLocation } = useLocations();
   const { ready, addBooking, showToast } = useBookings();
+  const catalog = useCatalog();
 
-  const companions: LabItem[] = item.kind === "room" ? equipment : rooms;
+  const companions: LabItem[] =
+    item.kind === "room" ? catalog.equipment : catalog.rooms;
   const companionLabel = item.kind === "room" ? "Equipment" : "Room";
 
   const [companionId, setCompanionId] = useState("");
@@ -122,7 +124,7 @@ export function BookingForm({ item }: { item: LabItem }) {
   const shownEntries = notice ?? liveEntries;
   const duration = start && end ? getDurationLabel(start, end) : "";
   const noSlotsLeft = Boolean(now && activeDay && startOptions.length === 0);
-  const loading = !now || !ready || !availabilityReady;
+  const loading = !now || !ready || !availabilityReady || !catalog.ready;
   const profilePhone = user?.phone?.trim() ?? "";
   const formIsIncomplete =
     !activeDay ||

@@ -1,5 +1,5 @@
-import { getItemById } from "@/lib/lab-data";
 import { requireSuperadmin } from "@/lib/server/auth";
+import { findItem } from "@/lib/server/catalog";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { readJson, readString } from "@/lib/server/http";
 import { getDb } from "@/lib/server/mongodb";
@@ -20,7 +20,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const item = getItemById(id);
+    const item = await findItem(id);
     if (!item) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");
     }
@@ -56,7 +56,7 @@ export async function PATCH(
   try {
     const user = await requireSuperadmin();
     const { id } = await params;
-    const item = getItemById(id);
+    const item = await findItem(id);
 
     if (!item) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");
@@ -118,7 +118,7 @@ export async function DELETE(
   try {
     await requireSuperadmin();
     const { id } = await params;
-    const item = getItemById(id);
+    const item = await findItem(id);
 
     if (!item) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");

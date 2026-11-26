@@ -1,5 +1,5 @@
-import { getItemById } from "@/lib/lab-data";
 import { requireUser } from "@/lib/server/auth";
+import { findItem } from "@/lib/server/catalog";
 import type { EquipmentLocationDocument } from "@/lib/server/db-types";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { readJson, readString } from "@/lib/server/http";
@@ -13,7 +13,7 @@ export async function PATCH(
   try {
     const user = await requireUser();
     const { id } = await params;
-    const item = getItemById(id);
+    const item = await findItem(id);
 
     if (!item) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");

@@ -97,6 +97,23 @@ export type BookingDocument = {
   expiresAt: Date;
 };
 
+/** A room or piece of equipment. `_id` is the stable URL/reference id. */
+export type ItemDocument = {
+  _id: string;
+  kind: ItemKind;
+  name: string;
+  description: string;
+  tags: string[];
+  tip: string;
+  sysadmin?: string;
+  location?: string;
+  order: number;
+  createdAt: Date;
+  updatedAt: Date;
+  updatedBy?: ObjectId;
+  updatedByName?: string;
+};
+
 export type EquipmentLocationDocument = {
   _id: string;
   location: string;

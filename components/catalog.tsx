@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ChevronRight, Sparkles } from "lucide-react";
 import { useLocations } from "@/components/locations-provider";
-import { equipment, rooms } from "@/lib/lab-data";
+import { useCatalog } from "@/lib/use-catalog";
 import type { Equipment, LabItem } from "@/lib/types";
 
 function ItemSection({
@@ -55,6 +55,20 @@ function ItemSection({
 
 export function Catalog() {
   const { getLocation } = useLocations();
+  const { rooms, equipment, ready } = useCatalog();
+
+  if (!ready) {
+    return (
+      <div className="space-y-3" aria-busy="true" aria-label="Loading rooms and equipment">
+        {[0, 1, 2, 3].map((item) => (
+          <div
+            key={item}
+            className="h-16 animate-pulse rounded-2xl border border-line/60 bg-surface/50"
+          />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-9">

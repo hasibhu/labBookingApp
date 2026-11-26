@@ -3,12 +3,15 @@
 import { useEffect, useState } from "react";
 import {
   Activity,
+  Building2,
   Ban,
   CalendarPlus,
   CalendarX2,
   KeyRound,
   MapPin,
+  Pencil,
   RefreshCw,
+  Trash2,
   UserCheck,
   UserPlus,
   UserX,
@@ -33,6 +36,9 @@ const TYPE_ICONS: Record<UsageEventType, LucideIcon> = {
   password_set: KeyRound,
   profile_updated: UserCheck,
   password_changed: KeyRound,
+  item_created: Building2,
+  item_updated: Pencil,
+  item_deleted: Trash2,
 };
 
 const TYPE_STYLES: Record<UsageEventType, string> = {
@@ -47,6 +53,9 @@ const TYPE_STYLES: Record<UsageEventType, string> = {
   password_set: "border-accent/20 bg-accent/10 text-accent",
   profile_updated: "border-free/20 bg-free-bg text-free",
   password_changed: "border-accent/20 bg-accent/10 text-accent",
+  item_created: "border-free/20 bg-free-bg text-free",
+  item_updated: "border-warn/20 bg-warn-bg text-warn",
+  item_deleted: "border-danger/20 bg-danger-bg text-danger",
 };
 
 export function UsagePanel() {

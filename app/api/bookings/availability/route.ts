@@ -1,7 +1,8 @@
 import { connection, type NextRequest } from "next/server";
 import type { BookingDocument } from "@/lib/server/db-types";
 import { requireUser } from "@/lib/server/auth";
-import { validateDate, isKnownItem } from "@/lib/server/bookings";
+import { validateDate } from "@/lib/server/bookings";
+import { findItem } from "@/lib/server/catalog";
 import { ApiError, errorResponse } from "@/lib/server/errors";
 import { getDb } from "@/lib/server/mongodb";
 
@@ -26,7 +27,8 @@ export async function GET(request: NextRequest) {
     if (itemIds.length === 0 || itemIds.length > 2) {
       throw new ApiError(400, "validation_error", "Choose one or two items.");
     }
-    if (!itemIds.every(isKnownItem)) {
+    const found = await Promise.all(itemIds.map((id) => findItem(id)));
+    if (found.some((item) => !item)) {
       throw new ApiError(404, "item_not_found", "That item does not exist.");
     }
 
