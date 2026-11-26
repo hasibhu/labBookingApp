@@ -240,7 +240,7 @@ export async function setUserPassword(
 
 export async function updateProfile(
   user: UserDocument,
-  input: { name: string; phone: string },
+  input: { name: string; phone: string; status: UserStatus },
 ): Promise<UserDocument> {
   const db = await getDb();
   const now = new Date();
@@ -251,12 +251,19 @@ export async function updateProfile(
       $set: {
         name: input.name,
         phone: input.phone,
+        status: input.status,
         updatedAt: now,
       },
     },
   );
 
-  return { ...user, name: input.name, phone: input.phone, updatedAt: now };
+  return {
+    ...user,
+    name: input.name,
+    phone: input.phone,
+    status: input.status,
+    updatedAt: now,
+  };
 }
 
 export async function changePassword(

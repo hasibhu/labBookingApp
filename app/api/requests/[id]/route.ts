@@ -35,10 +35,15 @@ export async function GET(
   try {
     const user = await requireUser();
     const { id } = await params;
-    const { thread } = await loadThread(
+    const { db, thread } = await loadThread(
       id,
       user._id.toString(),
       user.role,
+    );
+
+    await db.collection<ThreadDocument>("requests").updateOne(
+      { _id: thread._id },
+      { $set: { [`reads.${user._id.toString()}`]: new Date() } },
     );
 
     return Response.json({ thread: serializeThread(thread) });

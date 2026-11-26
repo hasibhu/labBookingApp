@@ -14,7 +14,7 @@ import {
   errorMessage,
   isSetupError,
 } from "@/lib/client-api";
-import type { PublicUser } from "@/lib/types";
+import type { PublicUser, UserStatus } from "@/lib/types";
 
 type AuthResponse = {
   user: PublicUser | null;
@@ -43,7 +43,11 @@ type AuthContextValue = {
   setupIssue: string | null;
   login: (input: LoginInput) => Promise<LoginResult>;
   setPassword: (input: SetPasswordInput) => Promise<PublicUser>;
-  updateProfile: (input: { name: string; phone: string }) => Promise<PublicUser>;
+  updateProfile: (input: {
+    name: string;
+    phone: string;
+    status: UserStatus;
+  }) => Promise<PublicUser>;
   changePassword: (input: {
     currentPassword: string;
     newPassword: string;
@@ -152,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const updateProfile = useCallback(
-    async (input: { name: string; phone: string }) => {
+    async (input: { name: string; phone: string; status: UserStatus }) => {
       const data = await apiFetch<AuthResponse>("/api/auth/profile", {
         method: "PATCH",
         body: JSON.stringify(input),

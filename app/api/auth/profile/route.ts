@@ -1,15 +1,17 @@
+import type { UserStatus } from "@/lib/types";
+import { USER_STATUSES, USER_STATUS_LABELS } from "@/lib/request-types";
 import { requireUser, toPublicUser, updateProfile } from "@/lib/server/auth";
 import { errorResponse } from "@/lib/server/errors";
-import { readJson, readPhone, readString } from "@/lib/server/http";
+import { readJson, readOneOf, readPhone, readString } from "@/lib/server/http";
 import {
   DatabaseNotConfiguredError,
+  getDb,
   isDatabaseConfigured,
 } from "@/lib/server/mongodb";
 import {
   AuthNotConfiguredError,
   isAuthConfigured,
 } from "@/lib/server/session";
-import { getDb } from "@/lib/server/mongodb";
 import { logUsage } from "@/lib/server/usage";
 
 export async function GET() {
@@ -28,6 +30,7 @@ export async function GET() {
   }
 }
 
+/** Any active signed-in user can update their own name, phone and status. */
 export async function PATCH(request: Request) {
   try {
     if (!isDatabaseConfigured()) {
@@ -41,8 +44,9 @@ export async function PATCH(request: Request) {
     const body = await readJson(request);
     const name = readString(body.name, "Name", { max: 120 });
     const phone = readPhone(body.phone);
+    const status = readOneOf<UserStatus>(body.status, USER_STATUSES, "status");
 
-    const updated = await updateProfile(user, { name, phone });
+    const updated = await updateProfile(user, { name, phone, status });
     const db = await getDb();
     await logUsage(db, {
       type: "profile_updated",
@@ -50,7 +54,7 @@ export async function PATCH(request: Request) {
       itemName: updated.name,
       actorId: updated._id,
       actorName: updated.name,
-      detail: `@${updated.username ?? updated.email}`,
+      detail: `@${updated.username ?? updated.email} · ${USER_STATUS_LABELS[status]}`,
     });
 
     return Response.json({ user: toPublicUser(updated) });

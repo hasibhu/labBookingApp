@@ -11,6 +11,7 @@ import {
 import { useBookings } from "@/components/bookings-provider";
 import { getUpcomingCount } from "@/lib/booking-utils";
 import { cn } from "@/lib/cn";
+import { useMessageSummary } from "@/lib/use-message-summary";
 import { useNow } from "@/lib/use-now";
 
 type TabDefinition = {
@@ -48,24 +49,64 @@ const TABS: TabDefinition[] = [
   },
 ];
 
+type Badge = { count: number; tone: "accent" | "warn"; label: string };
+
 function useTabState() {
   const pathname = usePathname() ?? "";
   const { bookings, ready } = useBookings();
   const now = useNow();
   const upcomingCount =
     ready && now ? getUpcomingCount(bookings, now) : 0;
+  const messages = useMessageSummary();
+
+  const badges: Partial<Record<string, Badge>> = {};
+  if (upcomingCount > 0) {
+    badges["/current"] = {
+      count: upcomingCount,
+      tone: "accent",
+      label: "upcoming",
+    };
+  }
+  if (messages && messages.count > 0) {
+    badges["/messages"] =
+      messages.kind === "unsolved"
+        ? { count: messages.count, tone: "warn", label: "unsolved" }
+        : { count: messages.count, tone: "accent", label: "new replies" };
+  }
 
   return {
     tabs: TABS.map((tab) => ({
       ...tab,
       active: tab.isActive(pathname),
     })),
-    upcomingCount,
+    badges,
   };
 }
 
+function TabBadge({ badge }: { badge: Badge | undefined }) {
+  if (!badge) {
+    return null;
+  }
+
+  const shown = badge.count > 99 ? "99+" : String(badge.count);
+
+  return (
+    <span
+      className={cn(
+        "grid min-w-5 place-items-center rounded-full px-1.5 text-[10px] font-semibold",
+        badge.tone === "warn"
+          ? "bg-warn-bg text-warn"
+          : "bg-accent/15 text-accent",
+      )}
+    >
+      {shown}
+      <span className="sr-only"> {badge.label}</span>
+    </span>
+  );
+}
+
 export function DesktopTabs() {
-  const { tabs, upcomingCount } = useTabState();
+  const { tabs, badges } = useTabState();
 
   return (
     <nav aria-label="Sections" className="hidden sm:block">
@@ -86,11 +127,7 @@ export function DesktopTabs() {
             >
               <Icon className="h-4 w-4" aria-hidden="true" />
               <span>{tab.label}</span>
-              {tab.href === "/current" && upcomingCount > 0 ? (
-                <span className="grid min-w-5 place-items-center rounded-full bg-accent/15 px-1.5 text-[10px] font-semibold text-accent">
-                  {upcomingCount}
-                </span>
-              ) : null}
+              <TabBadge badge={badges[tab.href]} />
             </Link>
           );
         })}
@@ -100,7 +137,7 @@ export function DesktopTabs() {
 }
 
 export function MobileTabs() {
-  const { tabs, upcomingCount } = useTabState();
+  const { tabs, badges } = useTabState();
 
   return (
     <nav
@@ -124,11 +161,7 @@ export function MobileTabs() {
             >
               <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
               <span>{tab.shortLabel}</span>
-              {tab.href === "/current" && upcomingCount > 0 ? (
-                <span className="grid min-w-5 place-items-center rounded-full bg-accent/15 px-1.5 text-[10px] font-semibold text-accent">
-                  {upcomingCount}
-                </span>
-              ) : null}
+              <TabBadge badge={badges[tab.href]} />
             </Link>
           );
         })}

@@ -68,6 +68,8 @@ export type ThreadDocument = {
     email: string;
   }>;
   messages: ThreadMessageDocument[];
+  /** When each user last opened the thread, keyed by user id. */
+  reads?: Record<string, Date>;
   createdAt: Date;
   updatedAt: Date;
   expiresAt: Date;

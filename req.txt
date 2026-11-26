@@ -83,7 +83,7 @@ Rules:
   /register               -> notice: accounts are created by lab admins
   /messages               -> requests visible to the signed-in user
   /messages/[id]          -> thread: reply, resolve/reopen
-  /profile                -> own name, phone, password change
+  /profile                -> own name, phone, status, password change
   /admin                  -> lab admin + superadmin (tab visibility by role)
   unmatched route         -> styled 404
 
@@ -114,7 +114,9 @@ Accounts are only created by admins. Self-registration is disabled.
   then POST /api/auth/set-password { identifier, password }.
 - Forgotten password/username: admin resets (clears password, records actor,
   bumps sessionVersion, signs out). Next sign-in asks for a new password.
-- Self-service: PATCH /api/auth/profile { name, phone } and
+- Self-service: PATCH /api/auth/profile { name, phone, status } (status is one
+  of the seven statuses; required, so users can update it when their position
+  changes) and
   POST /api/auth/change-password { currentPassword, newPassword }. Change
   password bumps sessionVersion and re-issues the session cookie.
 - Deactivate (PATCH { active }) blocks sign-in and existing sessions.
@@ -150,6 +152,12 @@ Accounts are only created by admins. Self-registration is disabled.
 8. REQUESTS AND MESSAGES
 --------------------------------------------------------------------------------
 - POST /api/requests { type, itemId, message, subject? } (signed in).
+- Messages tab badge: GET /api/requests/summary returns { kind, count }.
+  Admins: kind "unsolved" = open requests assigned to them (superadmin: all open).
+  Members: kind "new_replies" = their requests whose latest message is from
+  someone else and newer than their last visit. Opening a thread (GET
+  /api/requests/[id]) records the visit in the thread's reads map.
+  The client refreshes it on every page change and once a minute.
 - Threads routed to assigned admins, else all superadmins. 30-day expiry from
   last activity. Reply reopens. Resolve/reopen by assignees and superadmins.
 
@@ -168,12 +176,14 @@ Accounts are only created by admins. Self-registration is disabled.
 
 11. API REFERENCE (summary)
 --------------------------------------------------------------------------------
-Auth: GET /api/auth/me; PATCH /api/auth/profile; POST /api/auth/change-password;
+Auth: GET /api/auth/me; GET/PATCH /api/auth/profile (name, phone, status);
+      POST /api/auth/change-password;
       POST /api/auth/login; POST /api/auth/set-password; POST /api/auth/logout
 Bookings: GET/POST /api/bookings; DELETE /api/bookings/[id];
           GET /api/bookings/availability?itemIds=&date=;
           GET /api/items/[id]/schedule
 Requests: GET/POST /api/requests; GET/PATCH /api/requests/[id];
+          GET /api/requests/summary (Messages badge);
           POST /api/requests/[id]/messages
 Assignments: GET/POST /api/assignments; DELETE /api/assignments/[id] (superadmin)
 Items: GET /api/items/locations (public); PATCH /api/items/[id]/location
